@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import {
   BriefcaseBusiness, Calculator, CalendarDays, Check, Clock3, Coffee, Download, Eraser,
-  Info, LogIn, LogOut, RotateCcw, Timer,
+  Info, LogIn, LogOut, RotateCcw,
 } from 'lucide-react';
 import { calculateShift, formatTime, parseTime } from './time.mjs';
 import { Mascot, MascotPicker, rememberMascot } from './Mascot';
@@ -185,7 +185,7 @@ export function App({ initialMascot }: { initialMascot: MascotProfile }) {
                 }}
               >
                 <Eraser size={17} aria-hidden="true" />
-                Limpar campos
+                <span>Limpar<span className="action-detail"> campos</span></span>
               </button>
               <button
                 className="button button-primary"
@@ -197,7 +197,7 @@ export function App({ initialMascot }: { initialMascot: MascotProfile }) {
                 }}
               >
                 <RotateCcw size={17} aria-hidden="true" />
-                Restaurar padrão
+                <span>Restaurar<span className="action-detail"> padrão</span></span>
               </button>
             </div>
           </form>
@@ -221,23 +221,6 @@ export function App({ initialMascot }: { initialMascot: MascotProfile }) {
           mascotPicker.current?.close();
         }}
       />
-
-      <section className="summary surface" aria-labelledby="summary-title">
-        <h2 id="summary-title">Resumo da jornada</h2>
-        <dl className="summary-grid">
-          {fields.map(({ name, label, icon: Icon }) => {
-            const minutes = parsed[name];
-            return (
-              <SummaryItem key={name} icon={Icon} label={label}>
-                {minutes === null ? '—' : formatTime(minutes)}
-              </SummaryItem>
-            );
-          })}
-          <SummaryItem icon={Timer} label="Total de permanência" total>
-            {shift ? `${Math.floor(shift.duration / 60)}h ${String(shift.duration % 60).padStart(2, '0')}min` : '—'}
-          </SummaryItem>
-        </dl>
-      </section>
 
       <p className="formula">
         <Info size={17} aria-hidden="true" />
@@ -292,23 +275,6 @@ function ShiftResult({ mode, shift, resultTime, confirmed }: {
   );
 }
 
-function SummaryItem({ icon: Icon, label, children, total = false }: {
-  icon: Field['icon'];
-  label: string;
-  children: string;
-  total?: boolean;
-}) {
-  return (
-    <div className={total ? 'summary-item summary-total' : 'summary-item'}>
-      <dt>
-        <span className="summary-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-        {label}
-      </dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 interface InstallPromptEvent extends Event {
   prompt(): Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
@@ -344,7 +310,7 @@ function InstallButton() {
       }}
     >
       <Download size={17} aria-hidden="true" />
-      Instalar app
+      <span className="action-detail">Instalar app</span>
     </button>
   );
 }

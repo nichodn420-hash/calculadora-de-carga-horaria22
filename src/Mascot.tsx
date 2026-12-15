@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { ArrowRight, Check, UsersRound, X } from 'lucide-react';
 import luisa from './assets/ale-e-luisa.png';
@@ -72,6 +72,11 @@ export function Mascot({ profile, mood, celebrations, onChangeCharacter }: {
   onChangeCharacter: () => void;
 }) {
   const [tipIndex, setTipIndex] = useState(0);
+  const tipDialog = useRef<HTMLDialogElement>(null);
+
+  function nextTip() {
+    setTipIndex((index) => (index + 1) % tips.length);
+  }
 
   return (
     <aside className="mascot" aria-labelledby="mascot-name">
@@ -85,7 +90,7 @@ export function Mascot({ profile, mood, celebrations, onChangeCharacter }: {
       </div>
       <div className="mascot-advice surface">
         <h2 id="mascot-name">Ale do RH <span>com {profile.name}</span></h2>
-        <p className="mascot-tip" aria-live="polite" aria-atomic="true">{tips[tipIndex]}</p>
+        <p className="mascot-tip mascot-inline-tip" aria-live="polite" aria-atomic="true">{tips[tipIndex]}</p>
         <div className="mascot-actions">
           <button
             className="button mascot-next"
@@ -94,17 +99,39 @@ export function Mascot({ profile, mood, celebrations, onChangeCharacter }: {
             aria-controls="mascot-picker"
             onClick={onChangeCharacter}
           >
-            <UsersRound size={16} aria-hidden="true" /> Trocar personagem
+            <UsersRound size={16} aria-hidden="true" />
+            <span>Trocar<span className="action-detail"> personagem</span></span>
           </button>
           <button
-            className="button mascot-tip-button"
+            className="button mascot-tip-button mascot-inline-tip"
             type="button"
-            onClick={() => setTipIndex((index) => (index + 1) % tips.length)}
+            onClick={nextTip}
           >
             Outra dica <ArrowRight size={16} aria-hidden="true" />
           </button>
+          <button
+            className="button mascot-tip-button mascot-open-tips"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="mascot-tips"
+            onClick={() => tipDialog.current?.showModal()}
+          >
+            Dicas do RH
+          </button>
         </div>
       </div>
+      <dialog className="family-picker mascot-tip-dialog" id="mascot-tips" ref={tipDialog} aria-labelledby="tips-title">
+        <div className="family-heading">
+          <h2 id="tips-title">Dicas do RH</h2>
+          <form method="dialog">
+            <button className="button family-close" aria-label="Fechar dicas"><X size={18} aria-hidden="true" /></button>
+          </form>
+        </div>
+        <p className="mascot-tip" aria-live="polite" aria-atomic="true">{tips[tipIndex]}</p>
+        <button className="button mascot-tip-button" type="button" onClick={nextTip}>
+          Outra dica <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </dialog>
     </aside>
   );
 }
